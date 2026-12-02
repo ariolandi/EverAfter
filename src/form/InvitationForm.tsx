@@ -108,7 +108,8 @@ const plaqueSx = {
     position: 'relative',
     // Taller than its content, but not the whole page; long text scrolls inside.
     flex: '0 1 auto',
-    minHeight: '93%',
+    // Never taller than at the design size (780 minus the page's 2 × 88 padding), so extra screen height stays around it.
+    minHeight: 'min(100%, 604px)',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
@@ -128,6 +129,18 @@ const plaqueSx = {
     '& .MuiPaper-root': { p: 0, bgcolor: 'transparent', boxShadow: 'none', border: 0 },
 } as const;
 
+/** Gold band along a page's top or bottom edge. */
+const bandSx = {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 10,
+    zIndex: 1,
+    background: 'linear-gradient(to right, #a97f26, #fbf0c4, #b8902f, #f5e6a8, #9a7220, #e6cf85, #a97f26)',
+    boxShadow: '0 0 6px rgba(90, 60, 10, 0.35)',
+    pointerEvents: 'none',
+} as const;
+
 function InvitationPage({ children, imageUrl, onNext, onPrev }: PageProps) {
     return (
         <Box
@@ -136,32 +149,45 @@ function InvitationPage({ children, imageUrl, onNext, onPrev }: PageProps) {
                 height: '100%',
                 flexShrink: 0,
                 scrollSnapAlign: 'start',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                // The same padding on every page, leaving room for both arrows, so the plaque never moves.
-                px: 2,
-                pt: 11,
-                pb: 8,
-                bgcolor: 'background.default',
-                backgroundImage: imageUrl ? `url(${imageUrl})` : 'none',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
+                containerType: 'size',
+                // Gold bands frame the page only when the screen is taller than the design, leaving extra room.
+                '& > .gold-band': { display: 'none' },
+                '@container (min-height: 781px)': { '& > .gold-band': { display: 'block' } },
             }}
         >
-            {onPrev && (
-                // Set below the top edge so the builder's phone notch doesn't cover it.
-                <IconButton aria-label="Към предишната страница" onClick={onPrev} sx={{ ...arrowSx, top: 32 }}>
-                    <KeyboardArrowUp sx={{ fontSize: '2.5rem' }} />
-                </IconButton>
-            )}
-            {/* Every page shows its content on the same plaque. */}
-            <Box sx={plaqueSx}>{children}</Box>
-            {onNext && (
-                <IconButton aria-label="Към следващата страница" onClick={onNext} sx={{ ...arrowSx, bottom: 8 }}>
-                    <KeyboardArrowDown sx={{ fontSize: '2.5rem' }} />
-                </IconButton>
-            )}
+            <Box className="gold-band" sx={{ ...bandSx, top: 0 }} />
+            <Box className="gold-band" sx={{ ...bandSx, bottom: 0 }} />
+            <Box
+                sx={{
+                    position: 'relative',
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    // The same padding on every page, leaving room for both arrows, so the plaque never moves.
+                    px: 2,
+                    // Equal top and bottom, so the plaque sits exactly in the middle of the screen.
+                    py: 11,
+                    bgcolor: 'background.default',
+                    backgroundImage: imageUrl ? `url(${imageUrl})` : 'none',
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                }}
+            >
+                {onPrev && (
+                    // Set below the top edge so the builder's phone notch doesn't cover it.
+                    <IconButton aria-label="Към предишната страница" onClick={onPrev} sx={{ ...arrowSx, top: 32 }}>
+                        <KeyboardArrowUp sx={{ fontSize: '2.5rem' }} />
+                    </IconButton>
+                )}
+                {/* Every page shows its content on the same plaque. */}
+                <Box sx={plaqueSx}>{children}</Box>
+                {onNext && (
+                    <IconButton aria-label="Към следващата страница" onClick={onNext} sx={{ ...arrowSx, bottom: 8 }}>
+                        <KeyboardArrowDown sx={{ fontSize: '2.5rem' }} />
+                    </IconButton>
+                )}
+            </Box>
         </Box>
     );
 }
